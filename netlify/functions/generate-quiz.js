@@ -1,7 +1,6 @@
 export async function handler(event) {
   try {
-    const body = JSON.parse(event.body);
-
+    const body = JSON.parse(event.body || "{}");
     const images = body.images || [];
 
     if (!images.length) {
@@ -12,24 +11,26 @@ export async function handler(event) {
     }
 
     const prompt = `
-Iz teh slik naredi vprašanja za 7. razred.
+Iz slik naredi kviz za otroka v 7. razredu.
 
-Vrni JSON v obliki:
+Vrni SAMO veljaven JSON, brez dodatnega besedila.
 
+Format:
 {
   "subject": "ime predmeta",
   "questions": [
     {
       "question": "vprašanje",
-      "answers": ["a","b","c","d"],
+      "answers": ["odgovor A", "odgovor B", "odgovor C", "odgovor D"],
       "correctIndex": 0,
-      "keywords": ["ključne besede"],
-      "explanation": "kratka razlaga"
+      "keywords": ["ključna beseda"],
+      "explanation": "kratka razlaga za 7. razred"
     }
   ]
 }
 
-Naj bo 5-10 vprašanj.
+Naredi 5 do 10 vprašanj.
+Vprašanja naj bodo v slovenščini.
 `;
 
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -39,7 +40,7 @@ Naj bo 5-10 vprašanj.
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "gpt-4.1",
+        model: "gpt-4.1-mini",
         input: [
           {
             role: "user",
@@ -57,17 +58,50 @@ Naj bo 5-10 vprašanj.
 
     const data = await response.json();
 
-    const text = data.output[0].content[0].text;
+    if (!response.ok) {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({
+          error: "OpenAI API napaka",
+          details: data
+        })
+      };
+    }
+
+    let text = data.output_text;
+
+    if (!text && data.output?.[0]?.content?.[0]?.text) {
+      text = data.output[0].content[0].text;
+    }
+
+    if (!text) {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({
+          error: "OpenAI ni vrnil besedila",
+          details: data
+        })
+      };
+    }
+
+    text = text
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+    const parsed = JSON.parse(text);
 
     return {
       statusCode: 200,
-      body: text
+      body: JSON.stringify(parsed)
     };
 
   } catch (err) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err.message })
+      body: JSON.stringify({
+        error: err.message
+      })
     };
   }
 }
