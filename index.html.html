@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Učna aplikacija - 7. razred</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+    body{min-height:100vh;background:linear-gradient(135deg,#0f172a,#312e81,#111827);color:white;padding:18px}
+    .app{max-width:1100px;margin:0 auto}.hidden{display:none!important}
+    .badge{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#dbeafe;font-size:14px;margin-bottom:16px}
+    h1{font-size:clamp(30px,6vw,56px);line-height:1.05;margin-bottom:12px;font-weight:900;letter-spacing:-1px}
+    .subtitle{color:#cbd5e1;font-size:18px;max-width:760px;line-height:1.5;margin-bottom:22px}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+    .card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);backdrop-filter:blur(10px)}
+    .button-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-row{display:flex;gap:12px}
+    button,.file-label{border:none;border-radius:20px;padding:18px;font-size:17px;font-weight:800;cursor:pointer;transition:.2s ease;text-align:center;display:flex;align-items:center;justify-content:center;gap:9px;min-height:68px}
+    button:hover,.file-label:hover{transform:translateY(-2px);filter:brightness(1.05)}
+    .btn-camera{background:#6366f1;color:white}.btn-upload{background:#10b981;color:white}.btn-next{background:white;color:#0f172a;flex:1}.btn-reset{background:rgba(239,68,68,.17);color:#fecaca;border:1px solid rgba(252,165,165,.35);flex:1}.btn-back{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.18);flex:1}.full{width:100%}
+    input[type=file]{display:none}
+    .counter-box{margin-top:18px;padding:18px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
+    .counter-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.small{color:#cbd5e1;font-size:13px}.big-number{font-size:30px;font-weight:900}
+    .progress{height:12px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#34d399,#60a5fa);transition:.3s ease}
+    .warning{display:none;margin-top:14px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35);color:#fde68a;padding:14px;border-radius:18px;line-height:1.4;font-size:14px}
+    .reset-note{color:#cbd5e1;font-size:13px;line-height:1.4;margin-top:10px}
+    .last-games h2{font-size:24px;margin-bottom:6px}.game-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.game-item{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;display:flex;justify-content:space-between;align-items:center}.game-subject{font-weight:900}.game-points{font-size:24px;font-weight:900;text-align:right}
+    .gallery{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.empty{margin-top:18px;border:1px dashed rgba(255,255,255,.25);background:rgba(255,255,255,.05);border-radius:28px;padding:36px 20px;text-align:center;color:#cbd5e1}
+    .image-card{position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);min-height:170px}.image-card img{width:100%;height:170px;object-fit:cover;display:block}.image-footer{position:absolute;left:0;right:0;bottom:0;padding:35px 10px 10px;background:linear-gradient(to top,rgba(0,0,0,.92),transparent);display:flex;justify-content:space-between;align-items:end;gap:8px}.image-title{font-weight:900;font-size:14px}.image-name{color:#cbd5e1;font-size:11px;max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.delete-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:999px;background:rgba(239,68,68,.35);color:white;flex-shrink:0}
+    .tip{margin-top:18px;background:rgba(16,185,129,.12);border:1px solid rgba(110,231,183,.25);color:#d1fae5;padding:16px;border-radius:24px;line-height:1.45;font-size:14px}
+    .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}.mode-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25);cursor:pointer;transition:.2s ease;min-height:300px}.mode-card:hover{transform:translateY(-3px);background:rgba(255,255,255,.15)}.mode-card.active{outline:4px solid rgba(52,211,153,.85);background:rgba(16,185,129,.18)}.mode-icon{font-size:54px;margin-bottom:12px}.mode-card h2{font-size:28px;margin-bottom:10px;font-weight:900}.mode-card p{color:#cbd5e1;line-height:1.5;font-size:15px}.mode-tag{margin-top:18px;display:inline-block;padding:9px 12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:999px;font-size:13px;color:#d1fae5;font-weight:800}.selected-box{margin-top:18px;padding:16px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);color:#e0e7ff;font-weight:800}.danger-box{margin-top:18px;padding:18px;border-radius:24px;background:rgba(239,68,68,.12);border:1px solid rgba(252,165,165,.28);color:#fecaca}.danger-box p{margin-top:10px;line-height:1.45;font-size:14px}
+    .quiz-title{font-size:30px;font-weight:900;margin-bottom:24px}.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:760px}.answer-btn{min-height:74px;justify-content:flex-start;text-align:left;padding:18px 22px;background:rgba(255,255,255,.92);color:#111827;border:3px solid transparent;border-radius:20px;font-size:18px;font-weight:900}.answer-btn.selected{background:#34d399;color:#052e16;border-color:white;transform:scale(1.02)}.written-input{width:100%;margin-top:24px;padding:18px;border-radius:16px;border:3px solid rgba(255,255,255,.35);font-size:18px;outline:none}.written-input:focus{border-color:#34d399}.feedback-box{margin-top:22px;padding:18px;border-radius:22px;line-height:1.5}.feedback-good{background:rgba(16,185,129,.18);border:1px solid rgba(110,231,183,.35);color:#d1fae5}.feedback-mid{background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.35);color:#fde68a}.feedback-bad{background:rgba(239,68,68,.18);border:1px solid rgba(252,165,165,.35);color:#fecaca}.mistake-item{margin-top:12px;padding:14px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);line-height:1.5}
+    @media(max-width:850px){.grid,.mode-grid{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.answers-grid{grid-template-columns:1fr}}@media(max-width:520px){body{padding:12px}.card{padding:16px;border-radius:24px}.button-row,.action-row{grid-template-columns:1fr;flex-direction:column}button,.file-label{min-height:62px;font-size:16px}.gallery{grid-template-columns:1fr 1fr;gap:10px}.image-card img{height:145px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="pageUpload">
+    <div class="badge">📚 Učna aplikacija za 7. razred</div>
+    <h1>Slikaj snov. Naloži do 20 slik. Potem iz tega naredimo kviz.</h1>
+    <p class="subtitle">Prvi korak: fotografiranje, nalaganje slik, predogled, omejitev 20 slik in reset.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="button-row">
+          <label class="file-label btn-camera" for="cameraInput">📷 Fotografiraj snov</label>
+          <label class="file-label btn-upload" for="fileInput">⬆️ Naloži slike</label>
+        </div>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple>
+        <input id="fileInput" type="file" accept="image/*" multiple>
+        <div class="counter-box"><div class="counter-top"><div><div class="small">Naložene slike</div><div class="big-number"><span id="imageCount">0</span>/20</div></div><div style="text-align:right"><div class="small">Še lahko dodaš</div><div class="big-number" id="remainingCount">20</div></div></div><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+        <div class="warning" id="warningBox"></div>
+        <div class="action-row" style="margin-top:18px"><button class="btn-next" onclick="goNext()">Nadaljuj na izbiro A/B ➜</button><button class="btn-reset" onclick="resetAll(true)">🔄 Resetiraj vse</button></div>
+        <p class="reset-note">Reset izbriše vse slike. Za nova vprašanja moraš ponovno naložiti slike ali fotografirati novo snov.</p>
+      </div>
+      <div class="card last-games"><h2>Zadnjih 5 iger</h2><p class="small">Kasneje se bo predmet prepoznal samodejno iz slik.</p><div class="game-list" id="gameList"></div></div>
+    </div>
+    <div id="emptyBox" class="empty"><div style="font-size:44px;margin-bottom:8px">🖼️</div><strong>Tukaj se bodo prikazale naložene slike.</strong><p style="margin-top:6px">Najbolje je fotografirati strani ravno, ostro in brez senc.</p></div>
+    <div class="gallery" id="gallery"></div>
+    <div class="tip"><strong>Kaj zdaj testirava?</strong><br>Upload, kamera, predogled, brisanje, reset in nato prehod v kviz.</div>
+  </div>
+
+  <div class="app hidden" id="pageMode">
+    <div class="badge">🧠 Korak 2 — izbira načina preverjanja</div>
+    <h1>Kako želiš vaditi?</h1>
+    <p class="subtitle">Izberi način preverjanja znanja. Ko klikneš “Začni preverjanje”, bo aplikacija poskusila iz naloženih slik z AI ustvariti vprašanja.</p>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="selectMode('written')"><div class="mode-icon">✍️</div><h2>A — Pišem odgovore</h2><p>Otrok odgovori s svojimi besedami. Sistem pokaže pravilnost, delno pravilnost in razlago.</p><div class="mode-tag">Najboljše za razumevanje</div></div>
+      <div class="mode-card" onclick="selectMode('choice')"><div class="mode-icon">🎯</div><h2>B — Izberem med 4 odgovori</h2><p>Otrok izbere enega izmed štirih možnih odgovorov. Odgovori so jasni in veliki za telefon.</p><div class="mode-tag">Hitro preverjanje</div></div>
+    </div>
+    <div class="selected-box" id="selectedBox">Za nadaljevanje izberi A ali B.</div>
+    <div class="action-row" style="margin-top:18px"><button class="btn-back" onclick="goBackToUpload()">← Nazaj na slike</button><button class="btn-next" onclick="startQuiz()">Začni preverjanje ➜</button></div>
+    <div class="danger-box"><button class="btn-reset full" onclick="resetAllFromMode()">🔄 Resetiraj in izbriši slike</button><p>Po kliku izgubiš vse slike. Za nova vprašanja moraš ponovno naložiti slike ali fotografirati novo snov.</p></div>
+  </div>
+
+  <div class="app hidden" id="pageQuiz">
+    <div class="badge">📊 Korak 3 — vprašanja</div>
+    <h1>Kviz</h1>
+    <p class="subtitle">To je testna verzija z demo vprašanji. AI vprašanja iz slik dodamo kasneje.</p>
+    <div id="questionBox" class="card"></div>
+    <div class="action-row" style="margin-top:18px"><button class="btn-back" onclick="goBackToMode()">← Nazaj</button><button class="btn-next" id="mainNextBtn" onclick="nextQuestion()">Preveri odgovor ➜</button></div>
+  </div>
+
+  <div class="app hidden" id="pageResult">
+    <div class="badge">🏁 Rezultat</div>
+    <h1>Tvoj rezultat</h1>
+    <div class="card"><h2 id="scoreText"></h2><div id="analysisText" style="margin-top:14px;line-height:1.5"></div></div>
+    <div class="action-row" style="margin-top:18px"><button class="btn-back" onclick="goBackToMode()">Nazaj na izbiro A/B</button><button class="btn-next" onclick="restartGame()">Začni znova</button></div>
+  </div>
+
+  <script>
+    const MAX_IMAGES = 20;
+    let images = [];
+    let selectedMode = null;
+    let currentSubject = 'Demo predmet';
+
+    let lastGames = JSON.parse(localStorage.getItem('lastGames7') || '[{"subject":"Slovenščina","points":24},{"subject":"Zgodovina","points":18},{"subject":"Geografija","points":21}]');
+
+    const originalQuestions = [
+      { q:'Kaj je glavno mesto Slovenije?', a:['Ljubljana','Maribor','Koper','Celje'], correct:0, keywords:['ljubljana'], explanation:'Glavno mesto Slovenije je Ljubljana.' },
+      { q:'Koliko je 2 + 2?', a:['3','4','5','6'], correct:1, keywords:['4','štiri','stiri'], explanation:'2 + 2 je 4.' },
+      { q:'Kakšne barve je nebo ob jasnem dnevu?', a:['Rdeče','Modro','Zeleno','Rumeno'], correct:1, keywords:['modro','modra'], explanation:'Ob jasnem dnevu nebo običajno vidimo kot modro.' }
+    ];
+
+    let questions = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let mistakes = [];
+    let streak = 0;
+    let bestStreak = 0;
+    let feedbackShown = false;
+
+    const cameraInput = document.getElementById('cameraInput');
+    const fileInput = document.getElementById('fileInput');
+    const gallery = document.getElementById('gallery');
+    const emptyBox = document.getElementById('emptyBox');
+    const imageCount = document.getElementById('imageCount');
+    const remainingCount = document.getElementById('remainingCount');
+    const progressFill = document.getElementById('progressFill');
+    const warningBox = document.getElementById('warningBox');
+    const gameList = document.getElementById('gameList');
+
+    cameraInput.addEventListener('change', function(e){ handleFiles(e.target.files); cameraInput.value = ''; });
+    fileInput.addEventListener('change', function(e){ handleFiles(e.target.files); fileInput.value = ''; });
+
+    function handleFiles(fileList){
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if(!files.length){ showWarning('Izberi samo slikovne datoteke.'); return; }
+      if(images.length >= MAX_IMAGES){ showWarning('Dosežena je omejitev 20 slik.'); return; }
+
+      const allowed = files.slice(0, MAX_IMAGES - images.length);
+      allowed.forEach(file => images.unshift({ id:Date.now()+Math.random(), name:file.name || 'fotografija', file:file, url:URL.createObjectURL(file) }));
+
+      if(files.length > allowed.length) showWarning('Nekatere slike niso bile dodane, ker je meja 20 slik.');
+      else hideWarning();
+      render();
+    }
+
+    function removeImage(id){
+      const found = images.find(i => i.id === id);
+      if(found) URL.revokeObjectURL(found.url);
+      images = images.filter(i => i.id !== id);
+      render();
+    }
+
+    function resetAll(ask){
+      if(ask && !confirm('Ali res želiš izbrisati vse slike?')) return;
+      images.forEach(i => URL.revokeObjectURL(i.url));
+      images = [];
+      selectedMode = null;
+      questions = [];
+      currentQuestion = 0;
+      score = 0;
+      mistakes = [];
+      streak = 0;
+      bestStreak = 0;
+      feedbackShown = false;
+      hideWarning();
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('selectedBox').textContent = 'Za nadaljevanje izberi A ali B.';
+      render();
+    }
+
+    function resetAllFromMode(){ resetAll(true); showPage('pageUpload'); }
+
+    function goNext(){
+      if(images.length === 0){ showWarning('Najprej naloži ali fotografiraj vsaj eno sliko snovi.'); return; }
+      hideWarning();
+      showPage('pageMode');
+    }
+
+    function goBackToUpload(){ showPage('pageUpload'); }
+    function goBackToMode(){ showPage('pageMode'); }
+
+    function showPage(id){
+      ['pageUpload','pageMode','pageQuiz','pageResult'].forEach(p => document.getElementById(p).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    function selectMode(mode){
+      selectedMode = mode;
+      const cards = document.querySelectorAll('.mode-card');
+      cards.forEach(c => c.classList.remove('active'));
+      if(mode === 'written'){
+        cards[0].classList.add('active');
+        document.getElementById('selectedBox').textContent = 'Izbrano: A — pisni odgovori s svojimi besedami.';
+      }
+      if(mode === 'choice'){
+        cards[1].classList.add('active');
+        document.getElementById('selectedBox').textContent = 'Izbrano: B — izbira med 4 odgovori.';
+      }
+    }
+
+    async function startQuiz(){
+      if(!selectedMode){
+        document.getElementById('selectedBox').textContent = 'Najprej izberi A ali B.';
+        return;
+      }
+
+      document.getElementById('selectedBox').textContent = 'AI bere slike in pripravlja vprašanja ...';
+
+      try {
+        const aiResult = await getQuestionsFromAI();
+        currentSubject = aiResult.subject || 'Prepoznana snov';
+        questions = shuffleArray(aiResult.questions.map(q => ({
+          q: q.question,
+          a: q.answers,
+          correct: q.correctIndex,
+          keywords: q.keywords || [q.answers[q.correctIndex]],
+          explanation: q.explanation || 'Razlaga bo dodana kasneje.'
+        })));
+      } catch (err) {
+        console.warn('AI napaka, uporabljam demo vprašanja:', err);
+        currentSubject = 'Demo predmet';
+        questions = shuffleArray(originalQuestions).map(q => ({ ...q, a:[...q.a] }));
+        document.getElementById('selectedBox').textContent = 'AI trenutno še ni povezan, zato uporabljam demo vprašanja.';
+      }
+
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = null;
+      mistakes = [];
+      streak = 0;
+      bestStreak = 0;
+      feedbackShown = false;
+      showPage('pageQuiz');
+      loadQuestion();
+    }
+
+    async function getQuestionsFromAI(){
+      if(!images.length) throw new Error('Ni slik.');
+
+      const imageData = [];
+      for(const img of images.slice(0, 20)){
+        imageData.push(await compressImageToDataUrl(img.file));
+      }
+
+      const response = await fetch('/.netlify/functions/generate-quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: selectedMode,
+          images: imageData,
+          grade: 7,
+          language: 'slovenian'
+        })
+      });
+
+      if(!response.ok){
+        throw new Error('AI endpoint ni dosegljiv.');
+      }
+
+      const data = await response.json();
+      if(!data.questions || !Array.isArray(data.questions) || data.questions.length === 0){
+        throw new Error('AI ni vrnil vprašanj.');
+      }
+
+      return data;
+    }
+
+    function compressImageToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSize = 1400;
+            let width = img.width;
+            let height = img.height;
+
+            if(width > height && width > maxSize){
+              height = Math.round(height * maxSize / width);
+              width = maxSize;
+            } else if(height > maxSize){
+              width = Math.round(width * maxSize / height);
+              height = maxSize;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadQuestion(){
+      const q = questions[currentQuestion];
+      selectedAnswer = null;
+      feedbackShown = false;
+      document.getElementById('mainNextBtn').textContent = 'Preveri odgovor ➜';
+
+      let html = `<div class="quiz-title">${esc(q.q)}</div><div class="small">Vprašanje ${currentQuestion+1} od ${questions.length}</div>`;
+      if(selectedMode === 'choice'){
+        html += '<div class="answers-grid">';
+        q.a.forEach((ans,i) => html += `<button type="button" class="answer-btn" onclick="selectAnswer(${i})">${esc(ans)}</button>`);
+        html += '</div>';
+      } else {
+        html += '<input id="textAnswer" class="written-input" placeholder="Napiši odgovor...">';
+      }
+      document.getElementById('questionBox').innerHTML = html;
+    }
+
+    function selectAnswer(i){
+      if(feedbackShown) return;
+      selectedAnswer = i;
+      const buttons = document.querySelectorAll('.answer-btn');
+      buttons.forEach(b => b.classList.remove('selected'));
+      if(buttons[i]) buttons[i].classList.add('selected');
+    }
+
+    function nextQuestion(){
+      if(feedbackShown){ continueQuiz(); return; }
+
+      const q = questions[currentQuestion];
+      let percent = 0;
+      let isCorrect = false;
+      let userAnswer = '';
+
+      if(selectedMode === 'choice'){
+        if(selectedAnswer === null){ inlineWarn('Najprej izberi en odgovor.'); return; }
+        userAnswer = q.a[selectedAnswer];
+        isCorrect = selectedAnswer === q.correct;
+        percent = isCorrect ? 100 : 0;
+      } else {
+        const input = document.getElementById('textAnswer');
+        userAnswer = (input.value || '').trim();
+        if(!userAnswer){ inlineWarn('Najprej napiši odgovor.'); return; }
+        percent = gradeWritten(userAnswer, q.keywords);
+        isCorrect = percent >= 80;
+      }
+
+      feedbackShown = true;
+      document.getElementById('mainNextBtn').textContent = currentQuestion === questions.length - 1 ? 'Pokaži rezultat ➜' : 'Naslednje vprašanje ➜';
+
+      if(isCorrect){
+        score++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+      } else {
+        streak = 0;
+        mistakes.push({ question:q.q, correct:q.a[q.correct], explanation:q.explanation, userAnswer:userAnswer });
+      }
+
+      showFeedback(percent, isCorrect, q);
+    }
+
+    function gradeWritten(ans, keywords){
+      const n = ans.toLowerCase();
+      const hits = keywords.filter(k => n.includes(k.toLowerCase())).length;
+
+      if(hits > 0) return 100; // pravilno
+
+      // če NI pravilnega keyworda → vedno napačno (0%), brez "delno"
+      return 0;
+    }
+
+    function inlineWarn(msg){
+      const old = document.getElementById('quizWarning');
+      if(old) old.remove();
+      document.getElementById('questionBox').insertAdjacentHTML('beforeend', `<div id="quizWarning" class="warning" style="display:block">${esc(msg)}</div>`);
+    }
+
+    function showFeedback(percent, isCorrect, q){
+      const cls = isCorrect ? 'feedback-good' : percent >= 50 ? 'feedback-mid' : 'feedback-bad';
+      const title = isCorrect ? '✔️ Pravilno!' : percent >= 50 ? '🟡 Delno pravilno' : '❌ Napačno';
+      document.getElementById('questionBox').insertAdjacentHTML('beforeend', `<div class="feedback-box ${cls}"><h3>${title}</h3><p><strong>Uspešnost:</strong> ${percent}%</p><p><strong>Pravilni odgovor:</strong> ${esc(q.a[q.correct])}</p><p><strong>Razlaga:</strong> ${esc(q.explanation)}</p></div>`);
+    }
+
+    function continueQuiz(){
+      currentQuestion++;
+      if(currentQuestion >= questions.length) showResult();
+      else loadQuestion();
+    }
+
+    function showResult(){
+      showPage('pageResult');
+      const ratio = score / questions.length;
+      let badge = '🥉 Bronasta značka';
+      if(ratio >= .9) badge = '🥇 Zlata značka';
+      else if(ratio >= .7) badge = '🥈 Srebrna značka';
+
+      document.getElementById('scoreText').textContent = `Točke: ${score}/${questions.length} — ${badge}`;
+      let html = `<p><strong>Najboljši niz pravilnih odgovorov:</strong> ${bestStreak}</p><p><strong>Napake:</strong> ${mistakes.length}</p>`;
+      if(mistakes.length){
+        html += '<h3 style="margin-top:20px">To moraš še ponoviti:</h3>';
+        mistakes.forEach((m,i) => html += `<div class="mistake-item"><strong>${i+1}. ${esc(m.question)}</strong><br>Tvoj odgovor: ${esc(m.userAnswer || 'ni odgovora')}<br>Pravilno: ${esc(m.correct)}<br>${esc(m.explanation)}</div>`);
+        html += '<br><button class="btn-next" onclick="repeatMistakes()">🔁 Ponovi samo napake</button>';
+      }
+      document.getElementById('analysisText').innerHTML = html;
+      addLastGame(currentSubject, score);
+    }
+
+    function repeatMistakes(){
+      if(!mistakes.length) return;
+      questions = mistakes.map(m => ({ q:m.question, a:[m.correct,'Napačen odgovor 1','Napačen odgovor 2','Napačen odgovor 3'], correct:0, keywords:[m.correct.toLowerCase()], explanation:m.explanation }));
+      currentQuestion = 0;
+      score = 0;
+      mistakes = [];
+      streak = 0;
+      bestStreak = 0;
+      selectedMode = 'choice';
+      showPage('pageQuiz');
+      loadQuestion();
+    }
+
+    function restartGame(){ showPage('pageMode'); }
+
+    function addLastGame(subject, points){
+      lastGames.unshift({ subject:subject, points:points });
+      lastGames = lastGames.slice(0,5);
+      localStorage.setItem('lastGames7', JSON.stringify(lastGames));
+      renderGames();
+    }
+
+    function render(){
+      imageCount.textContent = images.length;
+      remainingCount.textContent = MAX_IMAGES - images.length;
+      progressFill.style.width = ((images.length / MAX_IMAGES) * 100) + '%';
+      emptyBox.style.display = images.length ? 'none' : 'block';
+      gallery.innerHTML = '';
+      images.forEach((img,index) => {
+        const card = document.createElement('div');
+        card.className = 'image-card';
+        card.innerHTML = `<img src="${img.url}" alt="${esc(img.name)}"><div class="image-footer"><div><div class="image-title">Slika ${images.length-index}</div><div class="image-name">${esc(img.name)}</div></div><button class="delete-btn" onclick="removeImage(${img.id})">🗑️</button></div>`;
+        gallery.appendChild(card);
+      });
+      renderGames();
+    }
+
+    function renderGames(){
+      gameList.innerHTML = '';
+      lastGames.slice(0,5).forEach((g,i) => {
+        const item = document.createElement('div');
+        item.className = 'game-item';
+        item.innerHTML = `<div><div class="game-subject">${esc(g.subject)}</div><div class="small">Igra #${i+1}</div></div><div><div class="game-points">${g.points}</div><div class="small">točk</div></div>`;
+        gameList.appendChild(item);
+      });
+    }
+
+    function showWarning(m){ warningBox.style.display = 'block'; warningBox.textContent = m; }
+    function hideWarning(){ warningBox.style.display = 'none'; warningBox.textContent = ''; }
+
+    function shuffleArray(a){
+      const arr = [...a];
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    function esc(t){
+      return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
+    }
+
+    render();
+  </script>
+</body>
+</html>
