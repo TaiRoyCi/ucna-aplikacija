@@ -2,11 +2,12 @@
 <html lang="sl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Učna aplikacija - 7. razred</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-    body{min-height:100vh;background:linear-gradient(135deg,#0f172a,#312e81,#111827);color:white;padding:18px}
+    html,body{min-height:100%;overscroll-behavior-y:contain;overscroll-behavior-x:none}
+    body{min-height:100vh;background:linear-gradient(135deg,#0f172a,#312e81,#111827);color:white;padding:18px;touch-action:pan-y}
     .app{max-width:1100px;margin:0 auto}.hidden{display:none!important}
     .badge{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#dbeafe;font-size:14px;margin-bottom:16px}
     h1{font-size:clamp(30px,6vw,56px);line-height:1.05;margin-bottom:12px;font-weight:900;letter-spacing:-1px}
@@ -22,6 +23,8 @@
     .counter-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.small{color:#cbd5e1;font-size:13px}.big-number{font-size:30px;font-weight:900}
     .progress{height:12px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#34d399,#60a5fa);transition:.3s ease}
     .warning{display:none;margin-top:14px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35);color:#fde68a;padding:14px;border-radius:18px;line-height:1.4;font-size:14px}
+    .error-box{margin-top:14px;background:rgba(239,68,68,.18);border:1px solid rgba(252,165,165,.35);color:#fecaca;padding:16px;border-radius:20px;line-height:1.45;font-size:14px}
+    .loading-box{margin-top:18px;background:rgba(59,130,246,.18);border:1px solid rgba(147,197,253,.35);color:#dbeafe;padding:18px;border-radius:22px;line-height:1.45;font-weight:800}
     .reset-note{color:#cbd5e1;font-size:13px;line-height:1.4;margin-top:10px}
     .last-games h2{font-size:24px;margin-bottom:6px}.game-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.game-item{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;display:flex;justify-content:space-between;align-items:center}.game-subject{font-weight:900}.game-points{font-size:24px;font-weight:900;text-align:right}
     .gallery{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.empty{margin-top:18px;border:1px dashed rgba(255,255,255,.25);background:rgba(255,255,255,.05);border-radius:28px;padding:36px 20px;text-align:center;color:#cbd5e1}
@@ -36,7 +39,7 @@
   <div class="app" id="pageUpload">
     <div class="badge">📚 Učna aplikacija za 7. razred</div>
     <h1>Slikaj snov. Naloži do 20 slik. Potem iz tega naredimo kviz.</h1>
-    <p class="subtitle">Prvi korak: fotografiranje, nalaganje slik, predogled, omejitev 20 slik in reset.</p>
+    <p class="subtitle">Slike se shranijo v brskalnik, zato ne izginejo ob navadnem refreshu. Reset jih izbriše namenoma.</p>
     <div class="grid">
       <div class="card">
         <div class="button-row">
@@ -50,20 +53,20 @@
         <div class="action-row" style="margin-top:18px"><button class="btn-next" onclick="goNext()">Nadaljuj na izbiro A/B ➜</button><button class="btn-reset" onclick="resetAll(true)">🔄 Resetiraj vse</button></div>
         <p class="reset-note">Reset izbriše vse slike. Za nova vprašanja moraš ponovno naložiti slike ali fotografirati novo snov.</p>
       </div>
-      <div class="card last-games"><h2>Zadnjih 5 iger</h2><p class="small">Kasneje se bo predmet prepoznal samodejno iz slik.</p><div class="game-list" id="gameList"></div></div>
+      <div class="card last-games"><h2>Zadnjih 5 iger</h2><p class="small">Ko AI prepozna predmet, se tukaj shrani predmet in točke.</p><div class="game-list" id="gameList"></div></div>
     </div>
     <div id="emptyBox" class="empty"><div style="font-size:44px;margin-bottom:8px">🖼️</div><strong>Tukaj se bodo prikazale naložene slike.</strong><p style="margin-top:6px">Najbolje je fotografirati strani ravno, ostro in brez senc.</p></div>
     <div class="gallery" id="gallery"></div>
-    <div class="tip"><strong>Kaj zdaj testirava?</strong><br>Upload, kamera, predogled, brisanje, reset in nato prehod v kviz.</div>
+    <div class="tip"><strong>Namig:</strong><br>Za prvi AI test naloži samo 1–3 jasne slike. Ko potrdimo, da dela, povečava količino.</div>
   </div>
 
   <div class="app hidden" id="pageMode">
     <div class="badge">🧠 Korak 2 — izbira načina preverjanja</div>
     <h1>Kako želiš vaditi?</h1>
-    <p class="subtitle">Izberi način preverjanja znanja. Ko klikneš “Začni preverjanje”, bo aplikacija poskusila iz naloženih slik z AI ustvariti vprašanja.</p>
+    <p class="subtitle">Ko klikneš “Začni preverjanje”, bo AI prebral naložene slike in ustvaril vprašanja.</p>
     <div class="mode-grid">
-      <div class="mode-card" onclick="selectMode('written')"><div class="mode-icon">✍️</div><h2>A — Pišem odgovore</h2><p>Otrok odgovori s svojimi besedami. Sistem pokaže pravilnost, delno pravilnost in razlago.</p><div class="mode-tag">Najboljše za razumevanje</div></div>
-      <div class="mode-card" onclick="selectMode('choice')"><div class="mode-icon">🎯</div><h2>B — Izberem med 4 odgovori</h2><p>Otrok izbere enega izmed štirih možnih odgovorov. Odgovori so jasni in veliki za telefon.</p><div class="mode-tag">Hitro preverjanje</div></div>
+      <div class="mode-card" onclick="selectMode('written')"><div class="mode-icon">✍️</div><h2>A — Pišem odgovore</h2><p>Otrok odgovori s svojimi besedami. Trenutno se pisni odgovor preverja po ključnih besedah; AI ocenjevanje dodamo v naslednji fazi.</p><div class="mode-tag">Najboljše za razumevanje</div></div>
+      <div class="mode-card" onclick="selectMode('choice')"><div class="mode-icon">🎯</div><h2>B — Izberem med 4 odgovori</h2><p>Otrok izbere enega izmed štirih možnih odgovorov. Odgovori so veliki in primerni za telefon.</p><div class="mode-tag">Hitro preverjanje</div></div>
     </div>
     <div class="selected-box" id="selectedBox">Za nadaljevanje izberi A ali B.</div>
     <div class="action-row" style="margin-top:18px"><button class="btn-back" onclick="goBackToUpload()">← Nazaj na slike</button><button class="btn-next" onclick="startQuiz()">Začni preverjanje ➜</button></div>
@@ -72,8 +75,8 @@
 
   <div class="app hidden" id="pageQuiz">
     <div class="badge">📊 Korak 3 — vprašanja</div>
-    <h1>Kviz</h1>
-    <p class="subtitle">To je testna verzija z demo vprašanji. AI vprašanja iz slik dodamo kasneje.</p>
+    <h1 id="quizHeading">Kviz</h1>
+    <p class="subtitle" id="quizSubtitle">Vprašanja so pripravljena iz naloženih slik.</p>
     <div id="questionBox" class="card"></div>
     <div class="action-row" style="margin-top:18px"><button class="btn-back" onclick="goBackToMode()">← Nazaj</button><button class="btn-next" id="mainNextBtn" onclick="nextQuestion()">Preveri odgovor ➜</button></div>
   </div>
@@ -87,13 +90,16 @@
 
   <script>
     const MAX_IMAGES = 20;
+    const STORAGE_IMAGES = 'ucnaAplikacijaImagesV2';
+    const STORAGE_GAMES = 'lastGames7';
+
     let images = [];
     let selectedMode = null;
-    let currentSubject = 'Demo predmet';
+    let currentSubject = 'Prepoznana snov';
 
-    let lastGames = JSON.parse(localStorage.getItem('lastGames7') || '[{"subject":"Slovenščina","points":24},{"subject":"Zgodovina","points":18},{"subject":"Geografija","points":21}]');
+    let lastGames = JSON.parse(localStorage.getItem(STORAGE_GAMES) || '[]');
 
-    const originalQuestions = [
+    const demoQuestions = [
       { q:'Kaj je glavno mesto Slovenije?', a:['Ljubljana','Maribor','Koper','Celje'], correct:0, keywords:['ljubljana'], explanation:'Glavno mesto Slovenije je Ljubljana.' },
       { q:'Koliko je 2 + 2?', a:['3','4','5','6'], correct:1, keywords:['4','štiri','stiri'], explanation:'2 + 2 je 4.' },
       { q:'Kakšne barve je nebo ob jasnem dnevu?', a:['Rdeče','Modro','Zeleno','Rumeno'], correct:1, keywords:['modro','modra'], explanation:'Ob jasnem dnevu nebo običajno vidimo kot modro.' }
@@ -121,30 +127,80 @@
     cameraInput.addEventListener('change', function(e){ handleFiles(e.target.files); cameraInput.value = ''; });
     fileInput.addEventListener('change', function(e){ handleFiles(e.target.files); fileInput.value = ''; });
 
-    function handleFiles(fileList){
+    // Poskus preprečevanja pull-to-refresh na mobilniku. Ni 100% zagotovljeno v vseh brskalnikih.
+    let touchStartY = 0;
+    document.addEventListener('touchstart', function(e){ touchStartY = e.touches[0].clientY; }, {passive:false});
+    document.addEventListener('touchmove', function(e){
+      const y = e.touches[0].clientY;
+      if(window.scrollY === 0 && y > touchStartY){ e.preventDefault(); }
+    }, {passive:false});
+
+    async function handleFiles(fileList){
       const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
       if(!files.length){ showWarning('Izberi samo slikovne datoteke.'); return; }
       if(images.length >= MAX_IMAGES){ showWarning('Dosežena je omejitev 20 slik.'); return; }
 
       const allowed = files.slice(0, MAX_IMAGES - images.length);
-      allowed.forEach(file => images.unshift({ id:Date.now()+Math.random(), name:file.name || 'fotografija', file:file, url:URL.createObjectURL(file) }));
+      for(const file of allowed){
+        const dataUrl = await compressImageToDataUrl(file);
+        images.unshift({ id:Date.now()+Math.random(), name:file.name || 'fotografija', dataUrl:dataUrl });
+      }
 
       if(files.length > allowed.length) showWarning('Nekatere slike niso bile dodane, ker je meja 20 slik.');
       else hideWarning();
+
+      saveImages();
       render();
     }
 
+    function compressImageToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSize = 1400;
+            let width = img.width;
+            let height = img.height;
+            if(width > height && width > maxSize){ height = Math.round(height * maxSize / width); width = maxSize; }
+            else if(height > maxSize){ width = Math.round(width * maxSize / height); height = maxSize; }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function saveImages(){
+      try{ localStorage.setItem(STORAGE_IMAGES, JSON.stringify(images)); }
+      catch(e){ showWarning('Slike so prevelike za trajno shranjevanje v brskalnik. Poskusi z manj slikami.'); }
+    }
+
+    function loadSavedImages(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(STORAGE_IMAGES) || '[]');
+        if(Array.isArray(saved)) images = saved.slice(0, MAX_IMAGES);
+      } catch(e){ images = []; }
+    }
+
     function removeImage(id){
-      const found = images.find(i => i.id === id);
-      if(found) URL.revokeObjectURL(found.url);
       images = images.filter(i => i.id !== id);
+      saveImages();
       render();
     }
 
     function resetAll(ask){
       if(ask && !confirm('Ali res želiš izbrisati vse slike?')) return;
-      images.forEach(i => URL.revokeObjectURL(i.url));
       images = [];
+      localStorage.removeItem(STORAGE_IMAGES);
       selectedMode = null;
       questions = [];
       currentQuestion = 0;
@@ -195,26 +251,88 @@
         document.getElementById('selectedBox').textContent = 'Najprej izberi A ali B.';
         return;
       }
-
-      document.getElementById('selectedBox').textContent = 'AI bere slike in pripravlja vprašanja ...';
-
-      try {
-        const aiResult = await getQuestionsFromAI();
-        currentSubject = aiResult.subject || 'Prepoznana snov';
-        questions = shuffleArray(aiResult.questions.map(q => ({
-          q: q.question,
-          a: q.answers,
-          correct: q.correctIndex,
-          keywords: q.keywords || [q.answers[q.correctIndex]],
-          explanation: q.explanation || 'Razlaga bo dodana kasneje.'
-        })));
-      } catch (err) {
-        console.warn('AI napaka, uporabljam demo vprašanja:', err);
-        currentSubject = 'Demo predmet';
-        questions = shuffleArray(originalQuestions).map(q => ({ ...q, a:[...q.a] }));
-        document.getElementById('selectedBox').textContent = 'AI trenutno še ni povezan, zato uporabljam demo vprašanja.';
+      if(images.length === 0){
+        document.getElementById('selectedBox').textContent = 'Najprej naloži ali fotografiraj slike.';
+        return;
       }
 
+      document.getElementById('selectedBox').innerHTML = '<div class="loading-box">🤖 AI bere slike in pripravlja vprašanja ... To lahko traja nekaj sekund.</div>';
+
+      try{
+        const aiResult = await getQuestionsFromAI();
+        currentSubject = aiResult.subject || 'Prepoznana snov';
+
+        questions = aiResult.questions.map(q => normalizeQuestion(q)).filter(Boolean);
+        if(!questions.length) throw new Error('AI ni vrnil uporabnih vprašanj.');
+
+        questions = shuffleArray(questions);
+        document.getElementById('quizHeading').textContent = 'Kviz — ' + currentSubject;
+        document.getElementById('quizSubtitle').textContent = 'Vprašanja so ustvarjena iz tvojih naloženih slik.';
+      } catch(e){
+        console.error(e);
+        document.getElementById('selectedBox').innerHTML = `<div class="error-box"><strong>AI trenutno ni uspel ustvariti vprašanj.</strong><br>${esc(e.message)}<br><br>Preveri Functions logs v Netlify ali poskusi z manj slikami. Za test lahko spodaj zaženeš demo vprašanja.</div><br><button class="btn-next full" onclick="startDemoQuiz()">Zaženi demo vprašanja</button>`;
+        return;
+      }
+
+      beginQuizState();
+    }
+
+    async function getQuestionsFromAI(){
+      const response = await fetch('/.netlify/functions/generate-quiz', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify({
+          mode:selectedMode,
+          grade:7,
+          language:'slovenian',
+          images:images.map(i => i.dataUrl)
+        })
+      });
+
+      const rawText = await response.text();
+      if(!response.ok) throw new Error('Netlify funkcija je vrnila napako: ' + rawText);
+
+      let data;
+      try{ data = JSON.parse(rawText); }
+      catch(e){ throw new Error('Odgovor funkcije ni JSON: ' + rawText.slice(0,200)); }
+
+      if(typeof data === 'string'){
+        try{ data = JSON.parse(data); }
+        catch(e){ throw new Error('AI je vrnil tekst, ne JSON: ' + data.slice(0,200)); }
+      }
+
+      if(data.output_text){
+        try{ data = JSON.parse(data.output_text); }
+        catch(e){ throw new Error('output_text ni veljaven JSON.'); }
+      }
+
+      if(!data.questions || !Array.isArray(data.questions)) throw new Error('AI ni vrnil polja questions.');
+      return data;
+    }
+
+    function normalizeQuestion(q){
+      const question = q.question || q.q;
+      const answers = q.answers || q.a;
+      const correctIndex = Number.isInteger(q.correctIndex) ? q.correctIndex : q.correct;
+      if(!question || !Array.isArray(answers) || answers.length < 4 || !Number.isInteger(correctIndex)) return null;
+      return {
+        q: question,
+        a: answers.slice(0,4),
+        correct: correctIndex,
+        keywords: Array.isArray(q.keywords) && q.keywords.length ? q.keywords : [answers[correctIndex]],
+        explanation: q.explanation || 'Razlaga ni bila podana.'
+      };
+    }
+
+    function startDemoQuiz(){
+      currentSubject = 'Demo predmet';
+      questions = shuffleArray(demoQuestions.map(q => ({...q,a:[...q.a]})));
+      document.getElementById('quizHeading').textContent = 'Kviz — Demo';
+      document.getElementById('quizSubtitle').textContent = 'To so demo vprašanja, ne iz slik.';
+      beginQuizState();
+    }
+
+    function beginQuizState(){
       currentQuestion = 0;
       score = 0;
       selectedAnswer = null;
@@ -224,70 +342,6 @@
       feedbackShown = false;
       showPage('pageQuiz');
       loadQuestion();
-    }
-
-    async function getQuestionsFromAI(){
-      if(!images.length) throw new Error('Ni slik.');
-
-      const imageData = [];
-      for(const img of images.slice(0, 20)){
-        imageData.push(await compressImageToDataUrl(img.file));
-      }
-
-      const response = await fetch('/.netlify/functions/generate-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: selectedMode,
-          images: imageData,
-          grade: 7,
-          language: 'slovenian'
-        })
-      });
-
-      if(!response.ok){
-        throw new Error('AI endpoint ni dosegljiv.');
-      }
-
-      const data = await response.json();
-      if(!data.questions || !Array.isArray(data.questions) || data.questions.length === 0){
-        throw new Error('AI ni vrnil vprašanj.');
-      }
-
-      return data;
-    }
-
-    function compressImageToDataUrl(file){
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const maxSize = 1400;
-            let width = img.width;
-            let height = img.height;
-
-            if(width > height && width > maxSize){
-              height = Math.round(height * maxSize / width);
-              width = maxSize;
-            } else if(height > maxSize){
-              width = Math.round(width * maxSize / height);
-              height = maxSize;
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', 0.75));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
     }
 
     function loadQuestion(){
@@ -317,7 +371,6 @@
 
     function nextQuestion(){
       if(feedbackShown){ continueQuiz(); return; }
-
       const q = questions[currentQuestion];
       let percent = 0;
       let isCorrect = false;
@@ -347,18 +400,13 @@
         streak = 0;
         mistakes.push({ question:q.q, correct:q.a[q.correct], explanation:q.explanation, userAnswer:userAnswer });
       }
-
       showFeedback(percent, isCorrect, q);
     }
 
     function gradeWritten(ans, keywords){
       const n = ans.toLowerCase();
-      const hits = keywords.filter(k => n.includes(k.toLowerCase())).length;
-
-      if(hits > 0) return 100; // pravilno
-
-      // če NI pravilnega keyworda → vedno napačno (0%), brez "delno"
-      return 0;
+      const hits = keywords.filter(k => n.includes(String(k).toLowerCase())).length;
+      return hits > 0 ? 100 : 0;
     }
 
     function inlineWarn(msg){
@@ -387,7 +435,7 @@
       else if(ratio >= .7) badge = '🥈 Srebrna značka';
 
       document.getElementById('scoreText').textContent = `Točke: ${score}/${questions.length} — ${badge}`;
-      let html = `<p><strong>Najboljši niz pravilnih odgovorov:</strong> ${bestStreak}</p><p><strong>Napake:</strong> ${mistakes.length}</p>`;
+      let html = `<p><strong>Predmet:</strong> ${esc(currentSubject)}</p><p><strong>Najboljši niz pravilnih odgovorov:</strong> ${bestStreak}</p><p><strong>Napake:</strong> ${mistakes.length}</p>`;
       if(mistakes.length){
         html += '<h3 style="margin-top:20px">To moraš še ponoviti:</h3>';
         mistakes.forEach((m,i) => html += `<div class="mistake-item"><strong>${i+1}. ${esc(m.question)}</strong><br>Tvoj odgovor: ${esc(m.userAnswer || 'ni odgovora')}<br>Pravilno: ${esc(m.correct)}<br>${esc(m.explanation)}</div>`);
@@ -415,7 +463,7 @@
     function addLastGame(subject, points){
       lastGames.unshift({ subject:subject, points:points });
       lastGames = lastGames.slice(0,5);
-      localStorage.setItem('lastGames7', JSON.stringify(lastGames));
+      localStorage.setItem(STORAGE_GAMES, JSON.stringify(lastGames));
       renderGames();
     }
 
@@ -428,7 +476,7 @@
       images.forEach((img,index) => {
         const card = document.createElement('div');
         card.className = 'image-card';
-        card.innerHTML = `<img src="${img.url}" alt="${esc(img.name)}"><div class="image-footer"><div><div class="image-title">Slika ${images.length-index}</div><div class="image-name">${esc(img.name)}</div></div><button class="delete-btn" onclick="removeImage(${img.id})">🗑️</button></div>`;
+        card.innerHTML = `<img src="${img.dataUrl}" alt="${esc(img.name)}"><div class="image-footer"><div><div class="image-title">Slika ${images.length-index}</div><div class="image-name">${esc(img.name)}</div></div><button class="delete-btn" onclick="removeImage(${img.id})">🗑️</button></div>`;
         gallery.appendChild(card);
       });
       renderGames();
@@ -460,6 +508,7 @@
       return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
     }
 
+    loadSavedImages();
     render();
   </script>
 </body>
