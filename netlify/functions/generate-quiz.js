@@ -1,9 +1,16 @@
 export async function handler(event) {
   try {
+    console.log("FUNCTION START");
+
     const body = JSON.parse(event.body || "{}");
     const images = body.images || [];
 
+    console.log("BODY KEYS:", Object.keys(body));
+    console.log("IMAGES COUNT:", images.length);
+    console.log("HAS API KEY:", !!process.env.OPENAI_API_KEY);
+
     if (!images.length) {
+      console.log("ERROR: Ni slik");
       return {
         statusCode: 400,
         body: JSON.stringify({ error: "Ni slik" })
@@ -33,6 +40,8 @@ Naredi 5 do 10 vprašanj.
 Vprašanja naj bodo v slovenščini.
 `;
 
+    console.log("CALLING OPENAI...");
+
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
@@ -56,13 +65,18 @@ Vprašanja naj bodo v slovenščini.
       })
     });
 
+    console.log("OPENAI STATUS:", response.status);
+
     const data = await response.json();
+
+    console.log("OPENAI DATA:", JSON.stringify(data).slice(0, 2000));
 
     if (!response.ok) {
       return {
         statusCode: 500,
         body: JSON.stringify({
           error: "OpenAI API napaka",
+          status: response.status,
           details: data
         })
       };
@@ -73,6 +87,9 @@ Vprašanja naj bodo v slovenščini.
     if (!text && data.output?.[0]?.content?.[0]?.text) {
       text = data.output[0].content[0].text;
     }
+
+    console.log("TEXT EXISTS:", !!text);
+    console.log("TEXT PREVIEW:", text ? text.slice(0, 500) : "NO TEXT");
 
     if (!text) {
       return {
@@ -91,12 +108,18 @@ Vprašanja naj bodo v slovenščini.
 
     const parsed = JSON.parse(text);
 
+    console.log("PARSED SUBJECT:", parsed.subject);
+    console.log("PARSED QUESTIONS:", parsed.questions?.length);
+
     return {
       statusCode: 200,
       body: JSON.stringify(parsed)
     };
 
   } catch (err) {
+    console.log("FUNCTION ERROR:", err.message);
+    console.log("STACK:", err.stack);
+
     return {
       statusCode: 500,
       body: JSON.stringify({
